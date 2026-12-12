@@ -16,6 +16,13 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
 
     const token = authHeader.split(" ")[1];
 
+    if (!token) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication token is required",
+      });
+    }
+
     const decoded = jwt.verify(token, JWT_SECRET);
 
     if (typeof decoded === "string" || !decoded.sub) {

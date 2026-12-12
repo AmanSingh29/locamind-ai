@@ -23,7 +23,7 @@ interface LoginInput {
 
 function generateToken(userId: string): string {
   return jwt.sign({ sub: userId }, JWT_SECRET!, {
-    expiresIn: JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
+    expiresIn: JWT_EXPIRES_IN as NonNullable<jwt.SignOptions["expiresIn"]>,
   });
 }
 

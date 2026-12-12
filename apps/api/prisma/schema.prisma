@@ -7,6 +7,12 @@ datasource db {
   provider = "postgresql"
 }
 
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
 model User {
   id           String @id @default(uuid()) @db.Uuid
   name         String
@@ -27,15 +33,38 @@ model User {
 }
 
 model Conversation {
-  id    String @id @default(uuid()) @db.Uuid
-  title String @default("New Chat")
+  id            String    @id @default(uuid()) @db.Uuid
+  title         String    @default("New Chat")
+  isFavorite    Boolean   @default(false)
+  isArchived    Boolean   @default(false)
+  model         String?
+  lastMessageAt DateTime?
 
   userId String @db.Uuid
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  messages Message[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId, updatedAt])
+  @@index([userId, isFavorite, updatedAt])
+  @@index([userId, isArchived, updatedAt])
   @@map("conversations")
+}
+
+model Message {
+  id      String      @id @default(uuid()) @db.Uuid
+  role    MessageRole
+  content String
+  model   String?
+
+  conversationId String       @db.Uuid
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
 }
