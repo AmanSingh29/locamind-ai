@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { sendMessage } from "../../controllers/chat.controller.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+import { authenticate } from "../../middlewares/auth.middleware.js";
 import { rateLimiter } from "../../middlewares/rateLimiter.js";
 import { validateBody } from "../../middlewares/validateRequest.js";
 
@@ -23,6 +24,7 @@ const chatRateLimiter = rateLimiter({
 
 router.post(
   "/",
+  authenticate,
   chatRateLimiter,
   validateBody(validateChatPayload),
   asyncHandler(sendMessage),

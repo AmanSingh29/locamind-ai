@@ -3,18 +3,27 @@ import jwt from "jsonwebtoken";
 
 const JWT_SECRET = process.env.JWT_SECRET!;
 
+function extractTokenFromCookie(cookieHeader: string | undefined): string | undefined {
+  if (!cookieHeader) return undefined;
+  const pairs = cookieHeader.split(";");
+  for (const pair of pairs) {
+    const [rawKey, ...rest] = pair.trim().split("=");
+    if (rawKey === "localmind_token") {
+      return decodeURIComponent(rest.join("="));
+    }
+  }
+  return undefined;
+}
+
 export function authenticate(req: Request, res: Response, next: NextFunction) {
   try {
     const authHeader = req.headers.authorization;
+    const bearerToken =
+      authHeader && authHeader.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : undefined;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        success: false,
-        message: "Authentication token is required",
-      });
-    }
-
-    const token = authHeader.split(" ")[1];
+    const token = bearerToken || extractTokenFromCookie(req.headers.cookie);
 
     if (!token) {
       return res.status(401).json({
